@@ -1,0 +1,16 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY main.py .
+COPY vendor ./vendor
+COPY seed_public ./seed_public
+
+# 設定不備（教材）：実行ユーザーを指定していないため root のまま動く
+EXPOSE 8000
+CMD ["python3", "main.py"]
