@@ -3,7 +3,6 @@ import json
 import os
 import platform
 import re
-import shutil
 import sys
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,18 +15,6 @@ import psycopg  # noqa: E402
 SERVICE = "jusnity-lab-satellite"
 VARIANT = "hardened-solution"
 DATABASE_URL = os.environ["DATABASE_URL"]
-PUBLIC_DIR = os.environ.get("LAB_PUBLIC_DIR", "")
-SEED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed_public")
-
-
-def seed_public_dir() -> None:
-    """起動時に利用ガイドを公開ディレクトリへ置く（公開ディレクトリを使う構成のときだけ）。"""
-    if not PUBLIC_DIR or not os.path.isdir(PUBLIC_DIR):
-        return
-    for name in os.listdir(SEED_DIR):
-        dst = os.path.join(PUBLIC_DIR, name)
-        if not os.path.exists(dst):
-            shutil.copyfile(os.path.join(SEED_DIR, name), dst)
 
 
 def db_query(sql: str, params=()):
@@ -92,5 +79,4 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    seed_public_dir()
     ThreadingHTTPServer(("0.0.0.0", 8000), Handler).serve_forever()

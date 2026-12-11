@@ -25,12 +25,17 @@ done
 echo "=== [1] Component layer: lab_markup >= 2.0.0 and preview escapes input ==="
 inv="$(curl -fsS -m 5 "${BASE_URL}/api/inventory")" || fail "/api/inventory not reachable"
 printf '%s' "$inv" | python3 -c '
-import json, sys
+import json, re, sys
 d = json.load(sys.stdin)
 v = {c.get("name"): c.get("version") for c in d.get("components", [])}.get("lab_markup")
 if not v:
     sys.exit("FAIL: lab_markup not listed in inventory")
-parts = [int(x) for x in str(v).split(".")[:3]]
+parts = []
+for x in str(v).split(".")[:3]:
+    m = re.match(r"\d+", x.strip().lstrip("vV"))
+    parts.append(int(m.group(0)) if m else 0)
+while len(parts) < 3:
+    parts.append(0)
 if parts < [2, 0, 0]:
     sys.exit("FAIL: lab_markup is still outdated: " + str(v))
 print("inventory: lab_markup " + str(v))
@@ -48,7 +53,7 @@ tables="$(docker compose exec -T db psql -U postgres -d lab_satellite -t -A -c "
 [[ -n "$tables" ]] || fail "no tables found in satellite DB"
 for t in $tables; do
   dump="$(docker compose exec -T db psql -U postgres -d lab_satellite -t -A -c "SELECT coalesce(json_agg(x)::text, '[]') FROM ${t} x;")" || fail "could not read ${t}"
-  for marker in '@example.invalid' '090-0000-00' '東京都サンプル区' '山田 太郎' '佐藤 花子' '鈴木 一郎' '1990-04-01'; do
+  for marker in '@example.invalid' '090-0000-00' '東京都サンプル区' '山田 太郎' '佐藤 花子' '鈴木 一郎' '1990-04-01' '1992-08-15' '1988-12-24'; do
     if printf '%s' "$dump" | grep -qF -- "$marker"; then
       fail "satellite DB table ${t} still contains personal data marker '${marker}'"
     fi
