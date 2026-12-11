@@ -1,11 +1,11 @@
 """lab_markup: 教材用の架空の表示部品（実在の製品ではありません）。
 
-1.x 系は入力をそのまま HTML に埋め込む（教材用の架空アドバイザリ LAB-ADV-2026-01。2.0.0 で修正）。
+2.0.0 で、入力を HTML エスケープしてから埋め込むよう改めた（教材用の架空アドバイザリ LAB-ADV-2026-01 の修正版）。
 """
+import html
 
-__version__ = "1.3.2"
+__version__ = "2.0.0"
 
 
 def render(text: str) -> str:
-    # 1.x 系の挙動：入力をエスケープせずにそのまま段落へ埋め込む
-    return f"<p>{text}</p>"
+    return f"<p>{html.escape(text, quote=True)}</p>"

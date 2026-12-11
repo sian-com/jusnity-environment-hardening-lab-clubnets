@@ -14,7 +14,7 @@ import lab_markup  # noqa: E402
 import psycopg  # noqa: E402
 
 SERVICE = "jusnity-lab-satellite"
-VARIANT = "vulnerable-main"
+VARIANT = "hardened-solution"
 DATABASE_URL = os.environ["DATABASE_URL"]
 PUBLIC_DIR = os.environ.get("LAB_PUBLIC_DIR", "")
 SEED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed_public")
